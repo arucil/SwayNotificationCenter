@@ -28,6 +28,8 @@ namespace SwayNotificationCenter {
         [GtkChild]
         unowned IterBox base_box;
 
+        private unowned Gtk.Widget card_frame;
+
         [GtkChild]
         unowned NotificationCloseButton close_button;
 
@@ -152,15 +154,20 @@ namespace SwayNotificationCenter {
                            BindingFlags.SYNC_CREATE | BindingFlags.INVERT_BOOLEAN,
                            null, null);
 
+            card_frame = base_box;
             int max_height = ConfigModel.instance.notification_popup_max_height;
             if (notification_type == NotificationType.FLOATING && max_height > 0) {
                 var popup_scroll = new Gtk.ScrolledWindow ();
                 popup_scroll.set_policy (Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
                 popup_scroll.set_propagate_natural_height (true);
                 popup_scroll.set_max_content_height (max_height);
-                var card = base_box;
+                // Keep the card frame visible while its contents scroll.
+                base_box.remove_css_class ("notification");
+                popup_scroll.add_css_class ("notification");
+                var content = base_box;
                 base_widget.set_child (popup_scroll);
-                popup_scroll.set_child (card);
+                popup_scroll.set_child (content);
+                card_frame = popup_scroll;
             }
 
             // Build the default_action gesture
@@ -501,20 +508,20 @@ namespace SwayNotificationCenter {
 
         private void set_style_urgency () {
             // Reset state
-            base_box.remove_css_class ("low");
-            base_box.remove_css_class ("normal");
-            base_box.remove_css_class ("critical");
+            card_frame.remove_css_class ("low");
+            card_frame.remove_css_class ("normal");
+            card_frame.remove_css_class ("critical");
 
             switch (param.urgency) {
                 case UrgencyLevels.LOW :
-                    base_box.add_css_class ("low");
+                    card_frame.add_css_class ("low");
                     break;
                 case UrgencyLevels.NORMAL :
                     default :
-                    base_box.add_css_class ("normal");
+                    card_frame.add_css_class ("normal");
                     break;
                 case UrgencyLevels.CRITICAL :
-                    base_box.add_css_class ("critical");
+                    card_frame.add_css_class ("critical");
                     break;
             }
         }
