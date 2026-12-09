@@ -622,6 +622,9 @@ namespace SwayNotificationCenter {
         /** Max height of the notification in pixels */
         public int notification_window_height { get; set; default = -1; }
 
+        /** Max height of an individual floating notification card in pixels. */
+        public int notification_popup_max_height { get; set; default = -1; }
+
         /**
          * The preferred output to open the notification window (popup notifications).
          *

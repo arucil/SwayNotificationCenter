@@ -152,6 +152,17 @@ namespace SwayNotificationCenter {
                            BindingFlags.SYNC_CREATE | BindingFlags.INVERT_BOOLEAN,
                            null, null);
 
+            int max_height = ConfigModel.instance.notification_popup_max_height;
+            if (notification_type == NotificationType.FLOATING && max_height > 0) {
+                var popup_scroll = new Gtk.ScrolledWindow ();
+                popup_scroll.set_policy (Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
+                popup_scroll.set_propagate_natural_height (true);
+                popup_scroll.set_max_content_height (max_height);
+                var card = base_box;
+                base_widget.set_child (popup_scroll);
+                popup_scroll.set_child (card);
+            }
+
             // Build the default_action gesture
             gesture = new Gtk.GestureClick ();
             default_action.add_controller (gesture);

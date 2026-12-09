@@ -143,6 +143,11 @@
       "description": "Max height of the notification in pixels. -1 to use the full amount of space given by the compositor.",
       "default": -1
     },
+    "notification-popup-max-height": {
+      "type": "integer",
+      "description": "Max height of each floating notification card in pixels, excluding spacing. -1 disables the per-card limit.",
+      "default": -1
+    },
     "notification-window-preferred-output": {
       "type": "string",
       "description": "The preferred output to open the notification window (popup notifications). Can either be the monitor connector name (ex: \"DP-1\"), or the full name, manufacturer model serial (ex: \"Acer Technologies XV272U V 503023B314202\"). If the output is not found, the currently focused one is picked"
