@@ -165,6 +165,7 @@ namespace SwayNotificationCenter {
             int max_height = ConfigModel.instance.notification_popup_max_height;
             if (notification_type == NotificationType.FLOATING) {
                 message_row.reorder_child_after (message_icon, message_row.get_last_child ());
+                message_icon.valign = Gtk.Align.START;
                 var frame = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
                 frame.add_css_class ("notification");
                 frame.overflow = Gtk.Overflow.HIDDEN;
