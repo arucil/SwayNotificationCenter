@@ -11,7 +11,7 @@
 .floating-notifications .popup-header {
     background: #26292c;
     color: #e6e6e6;
-    padding: 0 32px 0 4px;
+    padding: 0 32px 0 12px;
     min-height: 28px;
     font-size: 13px;
 }
@@ -30,11 +30,11 @@
 .floating-notifications .notification-background .notification .notification-default-action:hover {
     background: rgba(255,255,255,0.035);
 }
-.floating-notifications .notification-content { padding: 4px; }
-.floating-notifications .critical .notification-content { border-radius: 0; border-left: 3px solid #f67400; }
+.floating-notifications .notification-content { padding: 9px 12px; }
+.floating-notifications .critical .notification-content { padding-left: 9px; border-radius: 0; border-left: 3px solid #f67400; }
 .floating-notifications .notification-content .image { margin: 0; }
-.floating-notifications .notification-content .summary { font-size: 16px; }
-.floating-notifications .notification-content .body { font-size: 14px; }
+.floating-notifications .notification-content .summary { font-size: 14px; }
+.floating-notifications .notification-content .body { font-size: 13px; }
 .floating-notifications .close-button {
     margin: 1px 2px 0 0;
     color: #fcfcfc;

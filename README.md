@@ -7,6 +7,27 @@
 
 A simple notification daemon with a GTK gui for notifications and the control center
 
+## Plasma-style popups in this fork
+
+This fork keeps SwayNC as the notification daemon and changes only floating
+popups. The control center keeps its existing layout.
+
+![Normal popup with a countdown and critical popup with an orange stripe](plasma-popup.png)
+
+The app name and close button stay visible while long messages scroll inside
+the card. Icons sit on the right. A thin bar shows the remaining time for
+notifications that expire automatically.
+
+1. Build and run this fork to enable the popup layout.
+2. For the dark theme shown above, append [plasma-popup.css](data/style/plasma-popup.css)
+   to `~/.config/swaync/style.css` and run `swaync-client --reload-css`.
+   The theme uses 14px titles, 13px body text and 12px horizontal padding.
+3. To limit each popup to 300px, add `"notification-popup-max-height": 300`
+   to the top level of `~/.config/swaync/config.json` and run
+   `swaync-client --reload-config`. The default value of `-1` disables the limit.
+
+## Desktop and theme support
+
 *Note: SwayNotificationCenter only supports Desktops / Window Managers that
 support `wlr_layer_shell_unstable_v1` like Sway or anything wlroots based*
 
