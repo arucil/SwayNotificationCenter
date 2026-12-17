@@ -29,6 +29,13 @@ namespace SwayNotificationCenter {
         unowned IterBox base_box;
 
         private unowned Gtk.Widget card_frame;
+        [GtkChild]
+        unowned Gtk.Box message_row;
+        [GtkChild]
+        unowned Gtk.Overlay message_icon;
+        private Gtk.Label popup_source;
+        private Gtk.ProgressBar countdown;
+        private uint countdown_tick;
 
         [GtkChild]
         unowned NotificationCloseButton close_button;
@@ -156,18 +163,35 @@ namespace SwayNotificationCenter {
 
             card_frame = base_box;
             int max_height = ConfigModel.instance.notification_popup_max_height;
-            if (notification_type == NotificationType.FLOATING && max_height > 0) {
-                var popup_scroll = new Gtk.ScrolledWindow ();
-                popup_scroll.set_policy (Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
-                popup_scroll.set_propagate_natural_height (true);
-                popup_scroll.set_max_content_height (max_height);
-                // Keep the card frame visible while its contents scroll.
+            if (notification_type == NotificationType.FLOATING) {
+                message_row.reorder_child_after (message_icon, message_row.get_last_child ());
+                var frame = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
+                frame.add_css_class ("notification");
+                frame.overflow = Gtk.Overflow.HIDDEN;
+                popup_source = new Gtk.Label ("") {
+                    xalign = 0, ellipsize = Pango.EllipsizeMode.END
+                };
+                popup_source.add_css_class ("popup-header");
+                countdown = new Gtk.ProgressBar ();
+                countdown.add_css_class ("popup-timeout");
+                frame.append (popup_source);
+                frame.append (countdown);
                 base_box.remove_css_class ("notification");
-                popup_scroll.add_css_class ("notification");
                 var content = base_box;
-                base_widget.set_child (popup_scroll);
-                popup_scroll.set_child (content);
-                card_frame = popup_scroll;
+                base_widget.set_child (frame);
+                card_frame = frame;
+                if (max_height > 0) {
+                    int header_height;
+                    frame.measure (Gtk.Orientation.VERTICAL, -1, out header_height, null, null, null);
+                    var scroll = new Gtk.ScrolledWindow ();
+                    scroll.set_policy (Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
+                    scroll.set_propagate_natural_height (true);
+                    scroll.set_max_content_height (int.max (1, max_height - header_height));
+                    scroll.set_child (content);
+                    frame.append (scroll);
+                } else {
+                    frame.append (content);
+                }
             }
 
             // Build the default_action gesture
@@ -247,7 +271,9 @@ namespace SwayNotificationCenter {
                 remove_noti_timeout ();
             });
             motion_controller.leave.connect ((controller) => {
-                close_button.set_reveal (false);
+                if (notification_type != NotificationType.FLOATING) {
+                    close_button.set_reveal (false);
+                }
                 add_notification_timeout ();
             });
 
@@ -291,6 +317,11 @@ namespace SwayNotificationCenter {
             this.summary.set_ellipsize (Pango.EllipsizeMode.END);
 
             close_button.set_transition_duration (this.transition_time);
+            if (notification_type == NotificationType.FLOATING) {
+                popup_source.label = param.display_name;
+                time.visible = false;
+                close_button.set_reveal (true);
+            }
 
             this.revealer.set_transition_duration (this.transition_time);
 
@@ -829,12 +860,27 @@ namespace SwayNotificationCenter {
             if (ms <= 0) {
                 return;
             }
+            if (notification_type == NotificationType.FLOATING) {
+                int64 start = GLib.get_monotonic_time ();
+                countdown.fraction = 1;
+                countdown_tick = countdown.add_tick_callback ((widget, clock) => {
+                    double elapsed = (clock.get_frame_time () - start) / 1000.0;
+                    countdown.fraction = (1.0 - elapsed / ms).clamp (0, 1);
+                    return Source.CONTINUE;
+                });
+            }
             timeout_id = Timeout.add_once (ms, () => {
+                timeout_id = 0;
                 request_dismiss_notification (ClosedReasons.EXPIRED, false);
             });
         }
 
         public void remove_noti_timeout () {
+            if (countdown_tick != 0) {
+                countdown.remove_tick_callback (countdown_tick);
+                countdown_tick = 0;
+                countdown.fraction = 0;
+            }
             if (timeout_id > 0) {
                 Source.remove (timeout_id);
                 timeout_id = 0;

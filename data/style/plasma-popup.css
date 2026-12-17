@@ -1,0 +1,42 @@
+/* Append these rules to ~/.config/swaync/style.css for Plasma-style popups. */
+
+/* Plasma-style popup cards */
+.floating-notifications .notification-background { padding: 6px 14px; }
+.floating-notifications .notification-background .notification {
+    background: #1c1e20;
+    border: none;
+    border-radius: 5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.36);
+}
+.floating-notifications .popup-header {
+    background: #26292c;
+    color: #e6e6e6;
+    padding: 0 32px 0 4px;
+    min-height: 28px;
+    font-size: 13px;
+}
+.floating-notifications .popup-timeout,
+.floating-notifications .popup-timeout trough,
+.floating-notifications .popup-timeout progress {
+    min-height: 2px;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    background: #505357;
+}
+.floating-notifications .popup-timeout progress { background: #6c53a6; }
+.floating-notifications .notification-background .notification .notification-default-action:hover {
+    background: rgba(255,255,255,0.035);
+}
+.floating-notifications .notification-content { padding: 4px; }
+.floating-notifications .critical .notification-content { border-radius: 0; border-left: 3px solid #f67400; }
+.floating-notifications .notification-content .image { margin: 0; }
+.floating-notifications .notification-content .summary { font-size: 16px; }
+.floating-notifications .notification-content .body { font-size: 14px; }
+.floating-notifications .close-button {
+    margin: 1px 2px 0 0;
+    color: #fcfcfc;
+    border-radius: 4px;
+}
